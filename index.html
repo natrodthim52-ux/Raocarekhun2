@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Care Khun - แอปดูแลสุขภาพ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2980b9;
+            --bg: #f0f2f5;
+            --white: #ffffff;
+            --text: #2c3e50;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --gray: #95a5a6;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
+        body { background: var(--bg); color: var(--text); max-width: 500px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; }
+
+        /* Navigation */
+        .top-nav { background: var(--white); padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 500px; background: var(--white); display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #ddd; z-index: 1000; }
+        .nav-item { text-align: center; color: var(--gray); font-size: 0.7rem; cursor: pointer; transition: 0.3s; flex: 1; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item i { font-size: 1.4rem; display: block; margin-bottom: 2px; }
+
+        /* Pages */
+        .page { display: none; padding: 20px 20px 100px 20px; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Elements */
+        .card { background: var(--white); border-radius: 18px; padding: 20px; margin-bottom: 15px; box-shadow: var(--shadow); }
+        .btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-weight: 500; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.9rem; margin-bottom: 5px; color: var(--secondary); font-weight: 500; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; font-size: 1rem; }
+
+        /* Specific Components */
+        .sos-btn { position: fixed; right: 20px; bottom: 90px; background: var(--danger); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4); z-index: 999; cursor: pointer; }
+        .chat-bubble { padding: 12px 15px; border-radius: 15px; margin-bottom: 10px; max-width: 85%; }
+        .chat-ai { background: var(--light-blue); align-self: flex-start; }
+        .history-item { border-left: 4px solid var(--primary); padding-left: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <div style="background: #eee; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem;">
+            <i class="fas fa-home"></i> Care Khun
+        </div>
+        <i class="fas fa-bell"></i>
+    </div>
+
+    <main id="home" class="page active">
+        <div style="text-align: center; margin: 30px 0;">
+            <i class="fas fa-heartbeat" style="font-size: 4rem; color: var(--primary);"></i>
+            <h1 style="margin-top: 10px;">Care Khun</h1>
+            <p>ดูแลคุณด้วยหัวใจ</p>
+        </div>
+        <div class="card" onclick="showPage('screening')">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-stethoscope fa-2x" style="color: var(--primary);"></i>
+                <div>
+                    <h4>คัดกรองอาการ</h4>
+                    <p style="font-size: 0.8rem; color: var(--gray);">ประเมินสุขภาพเบื้องต้น</p>
+                </div>
+            </div>
+        </div>
+        <div class="card" onclick="showPage('consult')">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-comments fa-2x" style="color: var(--success);"></i>
+                <div>
+                    <h4>ปรึกษาเจ้าหน้าที่/AI</h4>
+                    <p style="font-size: 0.8rem; color: var(--gray);">คุยกับ อสม. หรือบอทอัจฉริยะ</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="screening" class="page">
+        <h3>คัดกรองอาการเบื้องต้น</h3>
+        <div class="card" style="margin-top: 15px;">
+            <p>กรุณาระบุอาการที่คุณเป็น:</p>
+            <textarea id="symptomInput" rows="4" style="margin-top: 10px;" placeholder="เช่น มีไข้ตัวร้อน ปวดหัว..."></textarea>
+            <button class="btn btn-primary" onclick="saveScreening()">ส่งข้อมูล</button>
+        </div>
+        <div id="screeningResult"></div>
+    </main>
+
+    <main id="consult" class="page">
+        <h3>เลือกการปรึกษา</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+            <div class="card" style="text-align: center; cursor: pointer;" onclick="openChat('AI')">
+                <i class="fas fa-robot fa-2x" style="color: var(--primary);"></i>
+                <p style="margin-top: 10px;">คุยกับ AI</p>
+            </div>
+            <div class="card" style="text-align: center; cursor: pointer;" onclick="openChat('อสม.')">
+                <i class="fas fa-user-nurse fa-2x" style="color: var(--success);"></i>
+                <p style="margin-top: 10px;">คุยกับ อสม.</p>
+            </div>
+        </div>
+        <div id="chatBox" class="card" style="display: none; height: 300px; overflow-y: auto; margin-top: 20px;">
+            <p id="chatTitle" style="font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 5px;"></p>
+            <div id="messages" style="margin-top: 10px;"></div>
+        </div>
+    </main>
+
+    <main id="profile" class="page">
+        <h3>สมุดสุขภาพดิจิทัล</h3>
+        <div class="card">
+            <h4>ข้อมูลพื้นฐาน</h4>
+            <div class="input-group">
+                <label>อายุ (ปี)</label>
+                <input type="number" id="p_age">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <div class="input-group" style="flex:1">
+                    <label>น้ำหนัก (กก.)</label>
+                    <input type="number" id="p_weight">
+                </div>
+                <div class="input-group" style="flex:1">
+                    <label>ส่วนสูง (ซม.)</label>
+                    <input type="number" id="p_height">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>กรุ๊ปเลือด</label>
+                <select id="p_blood">
+                    <option>A</option><option>B</option><option>AB</option><option>O</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>เบอร์ติดต่อ</label>
+                <input type="tel" id="p_phone">
+            </div>
+            <div class="input-group">
+                <label>ที่อยู่</label>
+                <textarea id="p_address" rows="2"></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <h4>ข้อมูลทางการแพทย์</h4>
+            <div class="input-group">
+                <label>โรคประจำตัว</label>
+                <input type="text" id="p_congenital" placeholder="ถ้าไม่มีให้แดช (-)">
+            </div>
+            <div class="input-group">
+                <label>ยาที่แพ้</label>
+                <input type="text" id="p_allergic" placeholder="ระบุชื่อยาที่แพ้">
+            </div>
+            <button class="btn btn-primary" onclick="saveProfile()">บันทึกข้อมูล</button>
+        </div>
+
+        <div class="card">
+            <h4>ประวัติการคัดกรอง</h4>
+            <div id="screeningHistory">ไม่มีประวัติการคัดกรอง</div>
+        </div>
+    </main>
+
+    <main id="knowledge" class="page">
+        <h3>คลังความรู้สุขภาพ</h3>
+        <div class="card" onclick="alert('แสดงเนื้อหา: การป้องกันไข้เลือดออก')">
+            <h5><i class="fas fa-virus"></i> การป้องกันไข้เลือดออก</h5>
+            <p style="font-size: 0.8rem; color: var(--gray);">วิธีดูแลบ้านให้ห่างไกลยุงลาย</p>
+        </div>
+        <div class="card" onclick="alert('แสดงเนื้อหา: การเช็ดตัวลดไข้ที่ถูกต้อง')">
+            <h5><i class="fas fa-thermometer-three-quarters"></i> การเช็ดตัวลดไข้ที่ถูกต้อง</h5>
+            <p style="font-size: 0.8rem; color: var(--gray);">ขั้นตอนสำหรับเด็กและผู้ใหญ่</p>
+        </div>
+        <div class="card" onclick="alert('แสดงเนื้อหา: อาหารสำหรับผู้ป่วยเบาหวาน')">
+            <h5><i class="fas fa-apple-alt"></i> อาหารสำหรับผู้ป่วยเบาหวาน</h5>
+            <p style="font-size: 0.8rem; color: var(--gray);">กินอย่างไรให้ระดับน้ำตาลคงที่</p>
+        </div>
+    </main>
+
+    <main id="medicine" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3>ตู้ยาประจำตัว</h3>
+            <button class="btn btn-primary" style="width: auto; margin:0;" onclick="addMed()">+ เพิ่ม</button>
+        </div>
+        <div id="medList" style="margin-top: 20px;"></div>
+    </main>
+
+    <div class="sos-btn" onclick="showSOS()"><i class="fas fa-phone-alt fa-lg"></i></div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="showPage('home')"><i class="fas fa-home"></i>หน้าแรก</div>
+        <div class="nav-item" onclick="showPage('screening')"><i class="fas fa-stethoscope"></i>คัดกรอง</div>
+        <div class="nav-item" onclick="showPage('medicine')"><i class="fas fa-pills"></i>ตู้ยา</div>
+        <div class="nav-item" onclick="showPage('knowledge')"><i class="fas fa-book-medical"></i>ความรู้</div>
+        <div class="nav-item" onclick="showPage('profile')"><i class="fas fa-address-book"></i>สมุดสุขภาพ</div>
+    </nav>
+
+    <script>
+        // ระบบสลับหน้า
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.innerText.includes(document.getElementById(pageId).querySelector('h3').innerText.substring(0,3))) {
+                    item.classList.add('active');
+                }
+            });
+            if(pageId === 'home') document.querySelectorAll('.nav-item')[0].classList.add('active');
+            
+            if(pageId === 'profile') loadProfile();
+        }
+
+        // ระบบสมุดสุขภาพ
+        function saveProfile() {
+            const data = {
+                age: document.getElementById('p_age').value,
+                weight: document.getElementById('p_weight').value,
+                height: document.getElementById('p_height').value,
+                blood: document.getElementById('p_blood').value,
+                phone: document.getElementById('p_phone').value,
+                address: document.getElementById('p_address').value,
+                congenital: document.getElementById('p_congenital').value,
+                allergic: document.getElementById('p_allergic').value
+            };
+            localStorage.setItem('healthProfile', JSON.stringify(data));
+            alert('บันทึกข้อมูลเรียบร้อยแล้ว!');
+        }
+
+        function loadProfile() {
+            const data = JSON.parse(localStorage.getItem('healthProfile'));
+            if(data) {
+                document.getElementById('p_age').value = data.age;
+                document.getElementById('p_weight').value = data.weight;
+                document.getElementById('p_height').value = data.height;
+                document.getElementById('p_blood').value = data.blood;
+                document.getElementById('p_phone').value = data.phone;
+                document.getElementById('p_address').value = data.address;
+                document.getElementById('p_congenital').value = data.congenital;
+                document.getElementById('p_allergic').value = data.allergic;
+            }
+            loadScreeningHistory();
+        }
+
+        // ระบบคัดกรอง
+        function saveScreening() {
+            const symptom = document.getElementById('symptomInput').value;
+            if(!symptom) return alert('กรุณาระบุอาการ');
+            
+            const history = JSON.parse(localStorage.getItem('screeningHistory') || '[]');
+            const entry = { date: new Date().toLocaleDateString('th-TH'), detail: symptom };
+            history.unshift(entry);
+            localStorage.setItem('screeningHistory', JSON.stringify(history));
+            
+            document.getElementById('screeningResult').innerHTML = `
+                <div class="card" style="border-top: 5px solid var(--success);">
+                    <h4 style="color: var(--success);">ประเมินเสร็จสิ้น</h4>
+                    <p>รับเรื่องแล้ว ระบบกำลังส่งข้อมูลให้ อสม. ตรวจสอบ</p>
+                </div>
+            `;
+            document.getElementById('symptomInput').value = '';
+        }
+
+        function loadScreeningHistory() {
+            const history = JSON.parse(localStorage.getItem('screeningHistory') || '[]');
+            const container = document.getElementById('screeningHistory');
+            if(history.length === 0) {
+                container.innerHTML = "ไม่มีประวัติ";
+            } else {
+                container.innerHTML = history.map(h => `
+                    <div class="history-item">
+                        <strong>${h.date}</strong>: ${h.detail}
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ระบบแชท
+        function openChat(type) {
+            document.getElementById('chatBox').style.display = 'block';
+            document.getElementById('chatTitle').innerText = 'กำลังคุยกับ: ' + type;
+            const msgBox = document.getElementById('messages');
+            msgBox.innerHTML = `<div class="chat-bubble chat-ai">สวัสดีค่ะ มีอะไรให้ ${type} ช่วยดูแลดีคะ?</div>`;
+        }
+
+        // ระบบ SOS
+        function showSOS() {
+            const phone = confirm("ต้องการโทรหา 1669 (สายด่วนกู้ชีพ) ทันทีหรือไม่?");
+            if(phone) window.location.href = "tel:1669";
+        }
+
+        // ระบบตู้ยา (Mockup)
+        function addMed() {
+            const name = prompt("ชื่อยา:");
+            if(name) {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `<h5>${name}</h5><p style="font-size:0.8rem">บันทึกเมื่อ: ${new Date().toLocaleDateString('th-TH')}</p>`;
+                document.getElementById('medList').prepend(div);
+            }
+        }
+    </script>
+</body>
+</html>
